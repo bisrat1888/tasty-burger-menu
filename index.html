@@ -21,8 +21,8 @@ nav button.on{background:var(--red);color:#fff}
 .ad svg{width:120px;height:120px;background:#fff;border-radius:10px;flex:none;padding:4px}
 .ad small{opacity:.8}.ad a{color:#ffd45e}
 .bar{position:fixed;bottom:0;left:0;right:0;display:flex;gap:8px;padding:10px;background:#fff;border-top:1px solid var(--line);z-index:9}
-.bar button{flex:1;border:0;border-radius:12px;padding:12px 4px;font-weight:700;font-size:14px;color:#fff}
-.b1{background:var(--red)}.b2{background:#1a8f4c}.b3{background:#0b1f4d}
+.bar button{flex:1;border:0;border-radius:12px;padding:12px 2px;font-weight:700;font-size:12.5px;color:#fff}
+.b1{background:var(--red)}.b2{background:#1a8f4c}.b3{background:#0b1f4d}.b4{background:#7a3e9d}.star{cursor:pointer;color:#ccc}.star.on{color:#f5a300}
 .m{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;z-index:20}
 .m.show{display:flex}
 .sheet{background:#fff;width:100%;border-radius:20px 20px 0 0;padding:18px;max-height:90vh;overflow:auto}
@@ -54,8 +54,10 @@ nav button.on{background:var(--red);color:#fff}
 <div id="vl"><i id="vb"></i></div><h3 id="sn"></h3><div class="pr" id="sp"></div><div class="chips" id="sc"></div>
 <small>ለማዞር ጣትዎን ያንሸራትቱ ↔</small><button class="go x" style="margin-top:10px" onclick="vClose()">ዝጋ</button></div></div>
 <div class="bar">
-<button class="b1" onclick="openM('mW')">🔔 አስተናጋጅ ጥራ</button>
+<button class="b1" onclick="openM('mW')">🔔 አስተናጋጅ</button>
 <button class="b2" onclick="openM('mP')">💳 Pay</button>
+<button class="b3" onclick="openM('mQ')">🎟 ወረፋ</button>
+<button class="b4" onclick="openM('mF')">💬 አስተያየት</button>
 </div>
 
 <!-- አስተናጋጅ -->
@@ -69,6 +71,10 @@ nav button.on{background:var(--red);color:#fff}
 <p id="cpm" style="color:#1a8f4c;min-height:20px"></p>
 <button class="go x" onclick="closeM('mP')">ዝጋ</button></div></div>
 
+<!-- ወረፋ ማየት -->
+<div class="m" id="mQ"><div class="sheet" id="qBody"></div></div>
+<!-- አስተያየት -->
+<div class="m" id="mF"><div class="sheet" id="fBody"></div></div>
 <script>
 // ===== ማስተካከያ =====
 // ደንበኛው እና admin.html ተመሳሳይ ሚስጥራዊ ስም (TOPIC) ይጠቀማሉ። ሁለቱም ፋይሎች ውስጥ አንድ መሆን አለበት
@@ -78,8 +84,8 @@ const TOPIC='tb_ab0b0015ae116a32192d';
 const MENU=[["Breakfast", "🍳", [["Fatira", 300, "fatira", 30, 1.347, "ፈጢራ,እንቁላል,ማር"], ["Special Fatira", 400, "special-fatira", 30, 1.674, "ፈጢራ,እንቁላል,አይብ,ቲማቲም,ማር"], ["Chechebsa", 300, "chechebsa", 30, 1.521, "ጨጨብሳ,ቅቤ,በርበሬ"], ["Special Chechebsa", 350, "special-chechebsa", 30, 1.521, "ጨጨብሳ,እንቁላል,ቅቤ,ማር"], ["Special Ful", 300, "special-ful", 30, 1.297, "ፉል,የተቀቀለ እንቁላል,ቲማቲም,ሽንኩርት,ቃሪያ,ዘይት"], ["Normal Ful", 250, "normal-ful", 30, 1.297, "ፉል,ቲማቲም,ሽንኩርት,ዘይት"], ["Siga Firfir", 400, "siga-firfir", 30, 1.297, "የተቀዳደደ እንጀራ,ስጋ,ሽንኩርት,ቃሪያ,በርበሬ"], ["Ful with Avocado", 300, "ful-with-avocado", 30, 1.297, "ፉል,አቮካዶ,ቲማቲም,ሽንኩርት,ዘይት"], ["Injera Firfir", 250, "injera-firfir", 30, 1.297, "የተቀዳደደ እንጀራ,በርበሬ,ሽንኩርት"], ["Egg Firfir", 300, "egg-firfir", 30, 1.297, "የተቀዳደደ እንጀራ,የተፈታ እንቁላል,ሽንኩርት,ቃሪያ"], ["Egg Silis", 250, "egg-silis", 30, 1.297, "እንቁላል,ቲማቲም,ሽንኩርት,ቃሪያ"], ["Omelet", 300, "omelet", 30, 1.566, "እንቁላል,ቲማቲም,ሽንኩርት,ፓርሲሌ"], ["Tuna Omelet", 400, "tuna-omelet", 30, 1.572, "እንቁላል,ቱና,ቲማቲም,ሽንኩርት"]]], ["Burger", "🍔", [["Tasty Burger", 650, "tasty-burger", 27, 1.379, "ዳቦ,የበሬ ስጋ,አይብ,ሰላጣ,ቲማቲም,ሽንኩርት"], ["Special Burger", 500, "special-burger", 30, 1.556, "ዳቦ,የበሬ ስጋ,አይብ,ቲማቲም,ሰላጣ,የተጠበሰ ሽንኩርት"], ["Normal Burger", 450, "normal-burger", 30, 1.175, "ዳቦ,የበሬ ስጋ,አይብ,ሰላጣ,ቲማቲም,ሽንኩርት"], ["Cheese Burger", 450, "cheese-burger", 30, 1.138, "ዳቦ,የበሬ ስጋ,የቀለጠ አይብ,ቲማቲም,ሽንኩርት,ሰላጣ"], ["American Burger", 700, "american-burger", 30, 1.333, "ዳቦ,ሁለት የበሬ ስጋ,አይብ,ቤከን,ኮምጣጤ ዱባ,ሽንኩርት,ሰላጣ"], ["Beef Burger", 400, "beef-burger", 30, 1.536, "ዳቦ,የበሬ ስጋ,ቲማቲም,ሰላጣ"], ["Taco", 500, "taco", 30, 1.479, "የታኮ ቅርፊት,የተፈጨ ስጋ,አይብ,ቲማቲም,ሰላጣ"], ["Chips", 200, "chips", 30, 1.536, "የተጠበሰ ድንች,ጨው"], ["Chicken Burger", 600, "chicken-burger", 30, 1.333, "ዳቦ,የተጠበሰ ዶሮ,ቲማቲም,ሰላጣ,ሶስ"]]], ["Pizza", "🍕", [["Tasty Pizza", 700, "tasty-pizza", 30, 1.284, "የፒዛ ሊጥ,ሞዛሬላ,የተፈጨ ስጋ,ቃሪያ,ወይራ,ቀይ ሽንኩርት"], ["Special Pizza", 600, "special-pizza", 30, 1.284, "የፒዛ ሊጥ,ሞዛሬላ,የተፈጨ ስጋ,ቃሪያ,ወይራ,ቀይ ሽንኩርት"], ["Margarita Pizza", 550, "margarita-pizza", 30, 1.284, "የፒዛ ሊጥ,የቲማቲም ሶስ,ሞዛሬላ,ባሲል"], ["Tuna Special Pizza", 600, "tuna-special-pizza", 30, 1.29, "የፒዛ ሊጥ,ሞዛሬላ,ቱና,ወይራ,ቃሪያ,ቀይ ሽንኩርት"], ["Tuna with Pizza", 550, "tuna-with-pizza", 30, 1.284, "የፒዛ ሊጥ,ሞዛሬላ,ቱና,ባሲል"], ["Meat Ball Pizza", 800, "meat-ball-pizza", 30, 1.288, "የፒዛ ሊጥ,የቲማቲም ሶስ,ሞዛሬላ,የስጋ ኳስ,ባሲል"], ["At Pizza", 500, "at-pizza", 30, 1.288, "የፒዛ ሊጥ,ሞዛሬላ,ቲማቲም,እንጉዳይ,ቃሪያ,ወይራ"], ["Normal Tuna Pizza", 500, "normal-tuna-pizza", 30, 1.288, "የፒዛ ሊጥ,የቲማቲም ሶስ,ሞዛሬላ,ቱና,ቀይ ሽንኩርት"], ["Chicken Pizza", 650, "chicken-pizza", 30, 1.286, "የፒዛ ሊጥ,ሞዛሬላ,የዶሮ ስጋ,ቃሪያ,ባሲል"]]], ["Sandwich", "🥪", [["Special Sandwich", 380, "special-sandwich", 30, 1.578, "ቶስት ዳቦ,እንቁላል,አይብ,ቲማቲም,ሰላጣ"], ["Normal Sandwich", 300, "normal-sandwich", 30, 1.351, "ቶስት ዳቦ,አይብ,ቲማቲም,ሰላጣ"], ["Tuna Sandwich", 400, "tuna-sandwich", 30, 1.476, "ቶስት ዳቦ,ቱና,ቲማቲም,ሰላጣ"], ["At Sandwich", 300, "at-sandwich", 30, 1.578, "ቶስት ዳቦ,አቮካዶ,አይብ,ሰላጣ,ቲማቲም"], ["Tuna Club Sandwich", 450, "tuna-club-sandwich", 30, 1.347, "ቶስት ዳቦ,ቱና,እንቁላል,አይብ,ቲማቲም,ሰላጣ"]]], ["Chicken", "🍗", [["Half Roasted Chicken", 2000, "half-roasted-chicken", 30, 1.384, "ግማሽ የተጠበሰ ዶሮ,ቅመማ ቅመም,ቅጠላ ቅጠል"], ["Grilled Chicken", 800, "grilled-chicken", 30, 1.411, "የተጠበሰ የዶሮ ጡት,ቅመማ ቅመም,ሮዝሜሪ"], ["Chicken Lega", 800, "chicken-lega", 30, 1.457, "የዶሮ እግር,የተለየ ሽፋን,ቅመማ ቅመም"]]], ["Shawarma", "🌯", [["Chicken Shawarma", 600, "chicken-shawarma", 30, 1.384, "ላቫሽ ዳቦ,የዶሮ ስጋ,ሰላጣ,ሶስ"], ["Tuna Shawarma", 550, "tuna-shawarma", 30, 1.613, "ላቫሽ ዳቦ,ቱና,ቲማቲም,ሰላጣ,ሶስ"], ["At Shawarma", 500, "at-shawarma", 30, 1.566, "ላቫሽ ዳቦ,አቮካዶ,ቲማቲም,ሰላጣ,ሶስ"], ["Burrito", 750, "burrito", 30, 1.401, "የስንዴ ቶርቲላ,የተፈጨ ስጋ,ባቄላ,አይብ,ቃሪያ"]]], ["Salads", "🥗", [["Special Salad", 450, "special-salad", 30, 1.297, "ሰላጣ,የተቀቀለ እንቁላል,አይብ,ወይራ,ካሮት,ቲማቲም"], ["Mixed Salad", 350, "mixed-salad", 30, 1.297, "ሰላጣ,ቲማቲም,ዱባ,ካሮት,ቀይ ሽንኩርት"], ["Tuna Salad", 400, "tuna-salad", 30, 1.297, "ሰላጣ,ቱና,ወይራ,ቲማቲም,ዱባ,ካሮት"], ["Chicken Salad", 550, "chicken-salad", 30, 1.297, "ሰላጣ,የዶሮ ጡት,ቲማቲም,ዱባ,በቆሎ,ቀይ ሽንኩርት"]]]];
 // ===== መሳሪያዎች =====
 const $=id=>document.getElementById(id);
-const openM=id=>{if(id=='mW')wRender();$(id).classList.add('show')};
-const closeM=id=>$(id).classList.remove('show');
+const openM=id=>{if(id=='mW')wRender();if(id=='mQ')qRender();if(id=='mF')fbRender();$(id).classList.add('show')};
+const closeM=id=>{clearInterval(qT);$(id).classList.remove('show')};
 // ዝርዝር: ለእያንዳንዱ ምግብ የመጀመሪያ ፎቶ ብቻ (ትንሽ) ይጫናል
 let cur=0;
 function show(i){cur=i;
@@ -129,13 +135,71 @@ function wRender(){
   ?`<div class="big">ጠረጴዛ ${TB}</div><button class="go" onclick="wCall(${TB})">አስተናጋጅ ጥራ</button>
     <button class="go x" onclick="wOther=true;wRender()">የጠረጴዛ ቁጥር ቀይር</button>`
   :`<p><b>የጠረጴዛዎን ቁጥር ያስገቡ</b></p><input id="tn" type="number" inputmode="numeric" min="1" max="999" placeholder="ቁጥር">
-    <button class="go" onclick="wGo()">አስተናጋጅ ጥራ</button>`)+'<button class="go x" onclick="closeM(\'mW\')">ዝጋ</button>';
+    <button class="go" onclick="wGo()">አስተናጋጅ ጥራ</button>`)+'<button class="go" style="background:#7a3e9d" onclick="mCall(this)">👔 ማኔጀር ጥራ</button><button class="go x" onclick="closeM(\'mW\')">ዝጋ</button>';
 }
 function wGo(){const v=parseInt($('tn').value,10);if(v>0&&v<1000){TB=String(v);ls.set('tb_table',TB);wOther=false;wCall(v)}}
 async function wCall(t){
  ls.set('tb_call',t);wSt='በመላክ ላይ…';wRender();
  const ok=await notify('🔔 ጠረጴዛ '+t+' — አስተናጋጅ ይፈልጋል!');
  wSt=ok?'✅ ለአስተናጋጁ ተልኳል':'⚠️ ኔትወርክ ችግር — ይህን ማያ ለአስተናጋጁ ያሳዩ';wRender();
+}
+// ===== ማኔጀር ጥራ =====
+async function mCall(b){
+ const t=TB||String(parseInt(($('tn')||{}).value,10)||'');
+ if(!t){alert('የጠረጴዛ ቁጥር ያስገቡ');return}
+ b.disabled=true;b.textContent='በመላክ ላይ…';
+ const ok=await notify('👔 ጠረጴዛ '+t+' — ማኔጀር ይፈልጋል!');
+ b.textContent=ok?'✅ ማኔጀር ተጠርቷል':'⚠️ ኔትወርክ ችግር — እንደገና ይሞክሩ';b.disabled=!ok&&false;
+}
+// ===== ወረፋ ማየት: admin የሚያትመውን የመጨረሻ ሁኔታ ያነባል =====
+let qT=null,qLast=null;
+function qParse(txt){
+ let last=null;
+ txt.split('\n').forEach(l=>{try{const d=JSON.parse(l);if(d.event==='message'&&/^📋 ወረፋ\|/.test(d.message))last=d}catch(e){}});
+ if(!last)return null;
+ const m=last.message.match(/^📋 ወረፋ\|([\d,]*)\|(\d+)/);
+ return m?{list:m[1]?m[1].split(',').map(Number):[],t:last.time}:null;
+}
+async function qLoad(){
+ try{const c=new AbortController();setTimeout(()=>c.abort(),8000);
+  const r=await fetch('https://ntfy.sh/'+TOPIC+'/json?poll=1&since=12h',{signal:c.signal});
+  qLast=qParse(await r.text());qShow()}
+ catch(e){$('qinfo').innerHTML='⚠️ ኔትወርክ ችግር — እንደገና ይሞክሩ'}
+}
+function qShow(){
+ const q=qLast,el=$('qinfo');if(!el)return;
+ if(!q){el.innerHTML='ወረፋ መረጃ የለም።';return}
+ const my=parseInt(($('qmy')||{}).value,10);let h='';
+ h+=q.list.length?`በወረፋ ላይ: <b style="font-size:24px">${q.list.length}</b> ሰው<br>ቀጥሎ የሚጠራው: <b>#${q.list[0]}</b>`:'<b>ወረፋ የለም — ቀጥታ መግባት ይቻላል 🎉</b>';
+ if(my){const ix=q.list.indexOf(my);
+  h+='<div style="margin-top:10px;padding:10px;background:#fff0e6;border-radius:10px">'+(ix==0?'<b>ቀጣይ እርስዎ ነዎት! 🎉</b>':ix>0?`ከፊትዎ <b style="font-size:24px">${ix}</b> ሰው አሉ`:`ቁጥር #${my} በወረፋ ውስጥ የለም (ተጠርተዋል ወይም ቁጥሩ ተሳስቷል)`)+'</div>'}
+ h+='<br><small>የተመሰከረው: '+new Date(q.t*1000).toTimeString().slice(0,5)+'</small>';
+ el.innerHTML=h;
+}
+function qRender(){
+ $('qBody').innerHTML=`<h3>🎟 ወረፋ</h3><div id="qinfo">…</div><p style="margin-top:12px"><b>የእርስዎ የወረፋ ቁጥር (ሲመዘገቡ የተሰጥዎት)</b></p>
+ <input id="qmy" type="number" inputmode="numeric" value="${ls.get('tb_my')||''}" placeholder="ለምሳሌ 8" oninput="ls.set('tb_my',this.value);qShow()">
+ <button class="go" onclick="qLoad()">🔄 አድስ</button><button class="go x" onclick="closeM('mQ')">ዝጋ</button>`;
+ qLoad();clearInterval(qT);qT=setInterval(qLoad,20000);
+}
+// ===== አስተያየት =====
+let fbR=0;
+function fbStars(){$('stars').innerHTML=[1,2,3,4,5].map(i=>`<span class="star ${i<=fbR?'on':''}" onclick="fbR=${i};fbStars()">★</span>`).join('')}
+function fbRender(){
+ fbR=0;$('fBody').innerHTML=`<h3>💬 አስተያየት ይስጡን</h3><div id="stars" style="font-size:42px;text-align:center;margin:6px 0"></div>
+ <textarea id="ft" rows="4" maxlength="500" placeholder="አስተያየትዎን ይጻፉ…" style="width:100%;padding:11px;border:1px solid #ccc;border-radius:10px;font-size:16px;font-family:inherit"></textarea>
+ <input id="fn" placeholder="ስም (አማራጭ)"><p id="fst" style="margin:6px 0"><b></b></p>
+ <button class="go" onclick="fbSend()">ላክ</button><button class="go x" onclick="closeM('mF')">ዝጋ</button>`;
+ fbStars();
+}
+async function fbSend(){
+ const txt=$('ft').value.trim().replace(/\s+/g,' ').slice(0,500),nm=$('fn').value.trim().slice(0,30);
+ if(!fbR&&!txt){$('fst').innerHTML='<b>ኮከብ ይስጡ ወይም ይጻፉ</b>';return}
+ const last=+(ls.get('tb_fbt')||0);if(Date.now()-last<60000){$('fst').innerHTML='<b>ትንሽ ቆይተው እንደገና ይላኩ</b>';return}
+ $('fst').innerHTML='<b>በመላክ ላይ…</b>';
+ const ok=await notify('💬 ጠረጴዛ '+(TB||'-')+' · ⭐'+fbR+'/5 — '+(txt||'(ጽሑፍ የለም)')+(nm?' ('+nm+')':''));
+ if(ok){ls.set('tb_fbt',Date.now());$('fBody').innerHTML='<h3>አመሰግናለሁ! 🙏</h3><p>አስተያየትዎ ለማኔጀሩ ደርሷል።</p><button class="go x" onclick="closeM(\'mF\')">ዝጋ</button>'}
+ else $('fst').innerHTML='<b>⚠️ ኔትወርክ ችግር — እንደገና ይሞክሩ</b>';
 }
 // ቅጂ
 function cp(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove()});$('cpm').textContent='ተቀድቷል: '+t}

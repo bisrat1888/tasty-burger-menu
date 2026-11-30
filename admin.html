@@ -11,7 +11,7 @@ button{border:0;border-radius:12px;padding:12px;font-weight:700;font-size:15px}
 #on{width:100%;background:#ffc928;color:#2a1a14;margin-bottom:10px}
 .tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{flex:1;background:#3a2a24;color:#fff;padding:10px 4px;font-size:14px}.tabs button.on{background:#ee3b2b}
 .c{border-radius:14px;padding:14px;margin:10px 0;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.call{background:#ee3b2b}.q{background:#0b1f4d}
+.call{background:#ee3b2b}.mgr{background:#7a3e9d}.fb{background:#fff;color:#222}.q{background:#0b1f4d}
 .c b{font-size:24px;display:block}.c small{opacity:.85}
 .c button{background:#fff;color:#222;flex:none}
 .empty{opacity:.6;text-align:center;margin:40px 0}
@@ -38,7 +38,7 @@ button{border:0;border-radius:12px;padding:12px;font-weight:700;font-size:15px}
 <div id="lock" class="noprint"><h1>🔒 Admin</h1><input id="pin" type="password" inputmode="numeric" placeholder="PIN"><button onclick="unlock()">ግባ</button></div>
 <div class="top noprint"><h1>🍔 Tasty Burger · Admin</h1><span id="st">…</span></div>
 <button id="on" class="noprint" onclick="enable()">🔔 ማሳወቂያ እና ድምጽ አብራ (አንድ ጊዜ ንካ)</button>
-<div class="tabs noprint"><button class="on" onclick="tab(0)">🔔 ጥሪ</button><button onclick="tab(1)">🔳 ጠረጴዛ QR</button><button onclick="tab(2)">🎟 ወረፋ</button></div>
+<div class="tabs noprint"><button class="on" onclick="tab(0)">🔔 ጥሪ</button><button onclick="tab(1)">🔳 ጠረጴዛ QR</button><button onclick="tab(2)">🎟 ወረፋ</button><button onclick="tab(3)">💬 <span id="fbn">0</span></button></div>
 
 <!-- ጥሪ -->
 <div class="pane on" id="pC"><div id="list"></div><div class="empty" id="empty">ምንም ጥሪ የለም ✅</div></div>
@@ -55,11 +55,14 @@ button{border:0;border-radius:12px;padding:12px;font-weight:700;font-size:15px}
 
 <!-- ወረፋ (በእጅ) -->
 <div class="pane" id="pQ">
- <div class="hint">ደንበኛ ሲመጣ ስሙን ጻፍና ቁጥር ስጠው</div>
+ <div class="hint">ደንበኛ ሲመጣ ስሙን ጻፍና ቁጥሩን ንገረው። ደንበኛው በሜኑ ላይ ቁጥሩን አስገብቶ ከፊቱ ስንት ሰው እንዳለ ያያል</div>
  <div class="row"><input id="qnm" placeholder="ስም"><input id="qpp" type="number" inputmode="numeric" placeholder="ሰው" style="max-width:80px"></div>
  <div class="row"><button style="flex:1" onclick="qAdd()">+ ወረፋ ጨምር</button><button class="gray" style="color:#fff" onclick="qReset()">ዳግም ጀምር</button></div>
  <div id="qlist"></div><div class="empty" id="qempty">ወረፋ የለም</div>
 </div>
+
+<!-- አስተያየት -->
+<div class="pane" id="pF"><div id="fblist"></div><div class="empty" id="fbempty">አስተያየት የለም</div></div>
 
 <script>//---------------------------------------------------------------------
 //
@@ -2389,29 +2392,47 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 // ===== ጥሪዎች =====
 function parse(m){
  let x=m.match(/ተቀብሏል #(\S+)/);if(x)return{done:x[1]};
- x=m.match(/ጠረጴዛ (\d+)/);if(m.startsWith('🔔')&&x)return{big:'ጠረጴዛ '+x[1],sub:'አስተናጋጅ ይፈልጋል'};
+ x=m.match(/ጠረጴዛ (\d+)/);
+ if(m.startsWith('🔔')&&x)return{kind:'call',big:'ጠረጴዛ '+x[1],sub:'አስተናጋጅ ይፈልጋል'};
+ if(m.startsWith('👔')&&x)return{kind:'mgr',big:'ጠረጴዛ '+x[1],sub:'ማኔጀር ይፈልጋል'};
+ x=m.match(/^💬 ጠረጴዛ (\S+) · ⭐(\d)\/5 — ([\s\S]*)$/);
+ if(x)return{kind:'fb',tb:x[1],star:+x[2],text:x[3]};
  return null;
 }
 function render(){
  const act=[...items.values()].filter(i=>!doneIds.has(i.id)).sort((a,b)=>b.time-a.time);
  $('empty').style.display=act.length?'none':'block';
- $('list').innerHTML=act.map(i=>`<div class="c call"><div><b>🔔 ${i.big}</b><small>${i.sub} · ${new Date(i.time*1000).toTimeString().slice(0,5)}</small></div>
+ $('list').innerHTML=act.map(i=>`<div class="c ${i.kind}"><div><b>${i.kind=='mgr'?'👔':'🔔'} ${i.big}</b><small>${i.sub} · ${new Date(i.time*1000).toTimeString().slice(0,5)}</small></div>
  <button onclick="ack('${i.id}')">ተቀብያለሁ</button></div>`).join('');
  const n=act.length;clearInterval(flash);
  if(n){let t=0;flash=setInterval(()=>{document.title=(t++%2?'':'🔔 ')+'('+n+') Admin'},800)}else document.title='Admin · Tasty Burger';
  clearInterval(beepT);if(n)beepT=setInterval(beep,8000);
 }
 function ack(id){doneIds.add(id);render();fetch('https://ntfy.sh/'+TOPIC,{method:'POST',body:'✅ ተቀብሏል #'+id}).catch(()=>{})}
+// አስተያየቶች በ admin ስልክ ላይ ይቀመጣሉ
+let FB=JSON.parse(ls.get('tb_fb')||'[]');
+function fbDraw(){
+ $('fbn').textContent=FB.length;$('fbempty').style.display=FB.length?'none':'block';
+ $('fblist').innerHTML=FB.slice().sort((a,b)=>b.time-a.time).map(f=>`<div class="c fb"><div><b>${'★'.repeat(f.star)}${'☆'.repeat(5-f.star)}</b>
+ <div style="font-weight:700;margin:4px 0">${f.text.replace(/</g,'&lt;')}</div><small>ጠረጴዛ ${f.tb} · ${new Date(f.time*1000).toTimeString().slice(0,5)}</small></div>
+ <button onclick="fbDel('${f.id}')" style="background:#eee">✕</button></div>`).join('');
+}
+function fbDel(id){FB=FB.filter(f=>f.id!=id);ls.set('tb_fb',JSON.stringify(FB));fbDraw()}
+fbDraw();
 function add(ev,fresh){
  const p=parse(ev.message||'');if(!p)return;
  if(p.done){doneIds.add(p.done);render();return}
+ if(p.kind=='fb'){
+  if(FB.some(f=>f.id==ev.id))return;
+  FB.push({id:ev.id,time:ev.time,tb:p.tb,star:p.star,text:p.text});ls.set('tb_fb',JSON.stringify(FB));fbDraw();
+  if(fresh){beep();try{if(Notification.permission==='granted')new Notification('💬 አዲስ አስተያየት',{body:'★'+p.star+' · '+p.text,tag:ev.id})}catch(e){}}return}
  if(items.has(ev.id))return;
- items.set(ev.id,{id:ev.id,big:p.big,sub:p.sub,time:ev.time});render();
+ items.set(ev.id,{id:ev.id,kind:p.kind,big:p.big,sub:p.sub,time:ev.time});render();
  if(fresh){beep();if(navigator.vibrate)navigator.vibrate([300,150,300]);
   try{if(Notification.permission==='granted')new Notification(p.big+' — '+p.sub,{body:p.big+' · '+p.sub,requireInteraction:true,tag:ev.id})}catch(e){}}
 }
 function start(){
- let loaded=false;setTimeout(()=>loaded=true,2500);
+ let loaded=false;setTimeout(()=>loaded=true,2500);pubQ();
  const es=new EventSource('https://ntfy.sh/'+TOPIC+'/sse?since=3h');
  es.onopen=()=>{$('st').textContent='● ተገናኝቷል';$('st').className='ok'};
  es.onerror=()=>{$('st').textContent='● ግንኙነት ጠፍቷል…';$('st').className='bad'};
@@ -2436,7 +2457,9 @@ function clearT(){if(confirm('ሁሉንም ጠረጴዛ ልሰርዝ?')){T=[];dr
 drawT();
 // ===== ወረፋ (በእጅ) =====
 let Q=JSON.parse(ls.get('tb_q2')||'[]'),QN=+(ls.get('tb_qn')||0);
-function qSave(){ls.set('tb_q2',JSON.stringify(Q));ls.set('tb_qn',QN)}
+function qSave(){ls.set('tb_q2',JSON.stringify(Q));ls.set('tb_qn',QN);pubQ()}
+// የወረፋ ሁኔታ ለደንበኞች ይታተማል (ቁጥሮች ብቻ፣ ስም አይላክም)
+function pubQ(){fetch('https://ntfy.sh/'+TOPIC,{method:'POST',body:'📋 ወረፋ|'+Q.map(i=>i.no).join(',')+'|'+QN}).catch(()=>{})}
 function qDraw(){
  $('qempty').style.display=Q.length?'none':'block';
  $('qlist').innerHTML=Q.map(i=>`<div class="c q"><div><b>#${i.no} · ${i.nm}</b><small>${i.pp||1} ሰው · ${i.t}</small></div><button onclick="qDone(${i.no})">ተጠርቷል</button></div>`).join('');
